@@ -193,6 +193,12 @@
 
       result.textContent = "Welcome back, " + savedName + ".";
     }
+        document.getElementById("delete-id").addEventListener("click", function () {
+      localStorage.removeItem("oz-name");
+      localStorage.removeItem("oz-id");
+      document.getElementById("id-card").hidden = true;
+      result.textContent = "Your ID has been deleted.";
+    });
   </script>
 </body>
 </html>
