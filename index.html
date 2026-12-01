@@ -172,6 +172,19 @@
       };
      });
     }
+    async function saveKeyPair(keyPair) {
+  const db = await openKeyDb();
+  return new Promise(function (resolve, reject) {
+    const tx = db.transaction("keys", "readwrite");
+    tx.objectStore("keys").put(keyPair, "main");
+    tx.oncomplete = function () {
+      resolve();
+    };
+    tx.onerror = function () {
+      reject(tx.error);
+    };
+  });
+    }
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
@@ -194,10 +207,12 @@ const hex = Array.from(new Uint8Array(publicKeyData))
   .map((b) => b.toString(16).padStart(2, "0"))
   .join("");
 const id = "OZ-" + hex.slice(2, 14);
+      await saveKeyPair(keyPair);
 
       result.textContent =
         "Welcome, " + name + ". Your ID: " + id;
       result.textContent += ".  Key pair created.";
+      result.textContent += " Key saved.";
 
       document.getElementById("card-name").textContent = name;
       document.getElementById("card-id").textContent = id;
