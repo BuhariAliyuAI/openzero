@@ -157,7 +157,21 @@
   <script>
     const form = document.getElementById("id-form");
     const result = document.getElementById("result");
+    function openKeyDb() {
+  return new Promise(function (resolve, reject) {
+    const request = indexedDB.open("openzero", 1);
 
+    request.onupgradeneeded = function () {
+      request.result.createObjectStore("keys");
+    };
+    request.onsuccess = function () {
+      resolve(request.result);
+    };
+    request.onerror = function () {
+      reject(request.error);
+      };
+     });
+    }
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
