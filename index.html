@@ -185,6 +185,19 @@
     };
   });
     }
+    async function deleteKeyPair() {
+  const db = await openKeyDb();
+  return new Promise(function (resolve, reject) {
+    const tx = db.transaction("keys", "readwrite");
+    tx.objectStore("keys").delete("main");
+    tx.oncomplete = function () {
+      resolve();
+    };
+    tx.onerror = function () {
+      reject(tx.error);
+    };
+  });
+    }
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
@@ -232,9 +245,10 @@ const id = "OZ-" + hex.slice(2, 14);
 
       result.textContent = "Welcome back, " + savedName + ".";
     }
-        document.getElementById("delete-id").addEventListener("click", function () {
+        document.getElementById("delete-id").addEventListener("click", async function () {
       localStorage.removeItem("oz-name");
       localStorage.removeItem("oz-id");
+      await deleteKeyPair ();
       document.getElementById("id-card").hidden = true;
       result.textContent = "Your ID has been deleted.";
     });
