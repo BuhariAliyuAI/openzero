@@ -200,6 +200,19 @@
     };
   });
     }
+    async function loadKeyPair() {
+  const db = await openKeyDb();
+  return new Promise(function (resolve, reject) {
+    const tx = db.transaction("keys", "readonly");
+    const request = tx.objectStore("keys").get("main");
+    request.onsuccess = function () {
+      resolve(request.result);
+    };
+    request.onerror = function () {
+      reject(request.error);
+    };
+  });
+    }
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
