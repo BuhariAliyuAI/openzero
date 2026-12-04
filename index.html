@@ -267,6 +267,17 @@ const id = "OZ-" + hex.slice(2, 14);
       document.getElementById("id-card").hidden = true;
       result.textContent = "Your ID has been deleted.";
     });
+    document.getElementById("prove-id").addEventListener("click", async function () {
+  const proofResult = document.getElementById("proof-result");
+  const keyPair = await loadKeyPair();
+
+  if (!keyPair) {
+    proofResult.textContent = "No key found.";
+    return;
+  }
+
+  proofResult.textContent = "Key found.";
+});
   </script>
 </body>
 </html>
