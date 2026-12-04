@@ -276,7 +276,16 @@ const id = "OZ-" + hex.slice(2, 14);
     return;
   }
 
-  proofResult.textContent = "Key found.";
+      const message = new TextEncoder().encode("OpenZero proof");
+const signature = await crypto.subtle.sign(
+  { name: "ECDSA", hash: "SHA-256" },
+  keyPair.privateKey,
+  message
+);
+const sigHex = Array.from(new Uint8Array(signature))
+  .map((b) => b.toString(16).padStart(2, "0"))
+  .join("");
+proofResult.textContent = "Signed: " + sigHex.slice(0, 16) + "...";
 });
   </script>
 </body>
