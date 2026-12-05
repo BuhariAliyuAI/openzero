@@ -327,6 +327,23 @@ document.getElementById("proof-sig").textContent = "Signature: " + sigHex;
   }
   return bytes;
     }
+    document.getElementById("verify-btn").addEventListener("click", async function () {
+  const out = document.getElementById("verify-result");
+  const keyText = document.getElementById("verify-key").value.trim();
+
+  try {
+    await crypto.subtle.importKey(
+      "raw",
+      hexToBytes(keyText),
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+    out.textContent = "Public key accepted.";
+  } catch (e) {
+    out.textContent = "Invalid public key.";
+  }
+});
   </script>
 </body>
 </html>
