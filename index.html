@@ -122,9 +122,21 @@
       <p id="proof-result"></p> 
       <button id="delete-id" type="button" class="button">Delete my ID</button>
     </div>
-  </section>
+    </section>
+    <section id="verifier">
+    <h2>Verifier (prototype)</h2>
+    <p>Paste a public key and a signature. The verifier never sees the private key.</p>
 
-  <section>
+      <label for="verify-key">Public key</label>
+     <input type="text" id="verify-key" placeholder="Public key (hex)">
+
+     <label for="verify-sig">Signature</label>
+     <input type="text" id="verify-sig" placeholder="Signature (hex)">
+
+     <button id="verify-btn" type="button" class="button">Verify</button>
+     <p id="verify-result"></p>
+    </section>
+    <section>
     <h2>OpenZero Wallet</h2>
     <p>Store your credentials and assets. Only you hold the key.</p>
   </section>
