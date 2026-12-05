@@ -320,6 +320,13 @@ const pubHex = Array.from(new Uint8Array(pubData))
 document.getElementById("proof-pub").textContent = "Public key: " + pubHex;
 document.getElementById("proof-sig").textContent = "Signature: " + sigHex;
 });
+    function hexToBytes(hex) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+    }
   </script>
 </body>
 </html>
