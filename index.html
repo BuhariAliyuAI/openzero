@@ -286,6 +286,13 @@ const sigHex = Array.from(new Uint8Array(signature))
   .map((b) => b.toString(16).padStart(2, "0"))
   .join("");
 proofResult.textContent = "Signed: " + sigHex.slice(0, 16) + "...";
+      const isValid = await crypto.subtle.verify(
+  { name: "ECDSA", hash: "SHA-256" },
+  keyPair.publicKey,
+  signature,
+  message
+);
+proofResult.textContent += isValid ? " Verified." : " Failed.";
 });
   </script>
 </body>
