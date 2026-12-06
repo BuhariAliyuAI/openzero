@@ -295,10 +295,14 @@ const id = "OZ-" + hex.slice(2, 14);
 
   if (!keyPair) {
     proofResult.textContent = "No key found.";
+    if (!currentChallenge) {
+  proofResult.textContent = "Press New challenge first.";
+  return;
+    }
     return;
   }
 
-      const message = new TextEncoder().encode("OpenZero proof");
+      const message = new TextEncoder().encode(currentChallenge;
 const signature = await crypto.subtle.sign(
   { name: "ECDSA", hash: "SHA-256" },
   keyPair.privateKey,
@@ -342,7 +346,7 @@ document.getElementById("proof-sig").textContent = "Signature: " + sigHex;
       ["verify"]
     );
     const sigText = document.getElementById("verify-sig").value.trim();
-const message = new TextEncoder().encode("OpenZero proof");
+const message = new TextEncoder().encode(currentChallenge);
 const ok = await crypto.subtle.verify(
   { name: "ECDSA", hash: "SHA-256" },
   publicKey,
