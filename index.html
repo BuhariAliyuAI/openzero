@@ -332,14 +332,22 @@ document.getElementById("proof-sig").textContent = "Signature: " + sigHex;
   const keyText = document.getElementById("verify-key").value.trim();
 
   try {
-    await crypto.subtle.importKey(
+    const publicKey = await crypto.subtle.importKey(
       "raw",
       hexToBytes(keyText),
       { name: "ECDSA", namedCurve: "P-256" },
       false,
       ["verify"]
     );
-    out.textContent = "Public key accepted.";
+    const sigText = document.getElementById("verify-sig").value.trim();
+const message = new TextEncoder().encode("OpenZero proof");
+const ok = await crypto.subtle.verify(
+  { name: "ECDSA", hash: "SHA-256" },
+  publicKey,
+  hexToBytes(sigText),
+  message
+);
+out.textContent = ok ? "Signature valid." : "Signature invalid.";
   } catch (e) {
     out.textContent = "Invalid public key.";
   }
