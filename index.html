@@ -302,7 +302,7 @@ const id = "OZ-" + hex.slice(2, 14);
     return;
   }
 
-      const message = new TextEncoder().encode(currentChallenge;
+      const message = new TextEncoder().encode(currentChallenge);
 const signature = await crypto.subtle.sign(
   { name: "ECDSA", hash: "SHA-256" },
   keyPair.privateKey,
