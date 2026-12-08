@@ -295,13 +295,14 @@ const id = "OZ-" + hex.slice(2, 14);
 
   if (!keyPair) {
     proofResult.textContent = "No key found.";
-    if (!currentChallenge) {
-  proofResult.textContent = "Press New challenge first.";
-  return;
-    }
-    return;
+        return;
   }
 
+  if (!currentChallenge) {
+    proofResult.textContent = "Press New challenge first.";
+    return;
+  }
+  
       const message = new TextEncoder().encode(currentChallenge);
 const signature = await crypto.subtle.sign(
   { name: "ECDSA", hash: "SHA-256" },
