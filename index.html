@@ -145,6 +145,7 @@
 
      <button id="verify-btn" type="button" class="button">Verify</button>
      <p id="verify-result"></p>
+     <p id="verify-id" class="hex"></p>
     </section>
     <section>
     <h2>OpenZero Wallet</h2>
@@ -355,9 +356,12 @@ const ok = await crypto.subtle.verify(
   message
 );
 out.textContent = ok ? "Signature valid." : "Signature invalid.";
+    const idBox = document.getElementById("verify-id");
+idBox.textContent = ok ? "ID: OZ-" + keyText.slice(2, 14) : "";
   } catch (e) {
     out.textContent = "Invalid public key.";
   }
+
 });
     let currentChallenge = "";
 
