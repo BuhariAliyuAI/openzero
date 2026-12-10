@@ -128,6 +128,7 @@
       <p id="proof-result"></p> 
       <p id="proof-pub" class="hex"></p>
       <p id="proof-sig" class="hex"></p>
+      <button id="fill-verifier" type="button" class="button">Send to Verifier</button>
       <button id="delete-id" type="button" class="button">Delete my ID</button>
     </div>
     </section>
@@ -373,6 +374,12 @@ document.getElementById("new-challenge").addEventListener("click", function () {
   document.getElementById("challenge-text").textContent =
     "Challenge: " + currentChallenge;
     document.getElementById("verify-result").textContent = "";
+});
+    document.getElementById("fill-verifier").addEventListener("click", function () {
+  const pub = document.getElementById("proof-pub").textContent.replace("Public key: ", "");
+  const sig = document.getElementById("proof-sig").textContent.replace("Signature: ", "");
+  document.getElementById("verify-key").value = pub;
+  document.getElementById("verify-sig").value = sig;
 });
   </script>
 </body>
