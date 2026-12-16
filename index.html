@@ -384,6 +384,14 @@ document.getElementById("new-challenge").addEventListener("click", function () {
   document.getElementById("verify-key").value = pub;
   document.getElementById("verify-sig").value = sig;
 });
+    const walletId = document.getElementById("wallet-id");
+const walletSavedId = localStorage.getItem("oz-id");
+
+if (walletSavedId) {
+  walletId.textContent = "Wallet ID: " + walletSavedId;
+} else {
+  walletId.textContent = "No ID yet. Create one above.";
+}
   </script>
 </body>
 </html>
