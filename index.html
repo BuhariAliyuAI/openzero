@@ -154,7 +154,11 @@
      <p id="wallet-id" class="hex"></p>
      <h3>Credentials</h3>
      <p id="wallet-empty">No credentials yet.</p>
-    </section>
+       <label for="cred-title">Credential title</label>
+    <input type="text" id="cred-title" placeholder="e.g. Diploma">
+    <button id="add-cred" type="button" class="button">Add credential</button>
+    <ul id="cred-list"></ul>
+  </section>
     
   <section>
     <h2>OpenZero AI</h2>
@@ -397,6 +401,44 @@ document.getElementById("new-challenge").addEventListener("click", function () {
   }
 }
 showWalletId();
+    function getCredentials() {
+  const saved = localStorage.getItem("oz-creds");
+  return saved ? JSON.parse(saved) : [];
+}
+
+function saveCredentials(list) {
+  localStorage.setItem("oz-creds", JSON.stringify(list));
+}
+    function showCredentials() {
+  const list = document.getElementById("cred-list");
+  const empty = document.getElementById("wallet-empty");
+  const creds = getCredentials();
+
+  list.innerHTML = "";
+  empty.hidden = creds.length > 0;
+
+  creds.forEach(function (title) {
+    const li = document.createElement("li");
+    li.textContent = title;
+    list.appendChild(li);
+  });
+}
+
+showCredentials();
+    document.getElementById("add-cred").addEventListener("click", function () {
+  const input = document.getElementById("cred-title");
+  const title = input.value.trim();
+
+  if (!title) {
+    return;
+  }
+
+  const creds = getCredentials();
+  creds.push(title);
+  saveCredentials(creds);
+  showCredentials();
+  input.value = "";
+});
   </script>
 </body>
 </html>
