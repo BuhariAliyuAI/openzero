@@ -417,13 +417,24 @@ function saveCredentials(list) {
   list.innerHTML = "";
   empty.hidden = creds.length > 0;
 
-  creds.forEach(function (title) {
-    const li = document.createElement("li");
-    li.textContent = title;
-    list.appendChild(li);
-  });
-}
+creds.forEach(function (title, index) {
+  const li = document.createElement("li");
+  li.textContent = title + " ";
 
+  const del = document.createElement("button");
+  del.type = "button";
+  del.textContent = "Delete";
+  del.addEventListener("click", function () {
+    const current = getCredentials();
+    current.splice(index, 1);
+    saveCredentials(current);
+    showCredentials();
+  });
+
+  li.appendChild(del);
+  list.appendChild(li);
+});
+    }
 showCredentials();
     document.getElementById("add-cred").addEventListener("click", function () {
   const input = document.getElementById("cred-title");
