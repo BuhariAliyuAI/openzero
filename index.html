@@ -275,6 +275,7 @@ const id = "OZ-" + hex.slice(2, 14);
 
       localStorage.setItem("oz-name", name);
       localStorage.setItem("oz-id", id);
+      showWalletId();
     });
 
     const savedName = localStorage.getItem("oz-name");
@@ -293,6 +294,7 @@ const id = "OZ-" + hex.slice(2, 14);
       await deleteKeyPair ();
       document.getElementById("id-card").hidden = true;
       result.textContent = "Your ID has been deleted.";
+          showWalletId();
     });
     document.getElementById("prove-id").addEventListener("click", async function () {
   const proofResult = document.getElementById("proof-result");
