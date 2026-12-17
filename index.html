@@ -463,6 +463,43 @@ showCredentials();
   showCredentials();
   input.value = "";
 });
+     async function getIssuerKeyPair() {
+  const db = await openKeyDb();
+
+  const existing = await new Promise(function (resolve, reject) {
+    const tx = db.transaction("keys", "readonly");
+    const request = tx.objectStore("keys").get("issuer");
+    request.onsuccess = function () {
+      resolve(request.result);
+    };
+    request.onerror = function () {
+      reject(request.error);
+    };
+  });
+
+  if (existing) {
+    return existing;
+  }
+
+  const keyPair = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign", "verify"]
+  );
+
+  await new Promise(function (resolve, reject) {
+    const tx = db.transaction("keys", "readwrite");
+    tx.objectStore("keys").put(keyPair, "issuer");
+    tx.oncomplete = function () {
+      resolve();
+    };
+    tx.onerror = function () {
+      reject(tx.error);
+    };
+  });
+
+  return keyPair;
+     }
   </script>
 </body>
 </html>
