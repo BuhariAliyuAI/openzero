@@ -500,6 +500,24 @@ showCredentials();
 
   return keyPair;
      }
+      document.getElementById("issue-btn").addEventListener("click", function () {
+  const holder = document.getElementById("issue-holder").value.trim();
+  const title = document.getElementById("issue-title").value.trim();
+  const out = document.getElementById("issue-result");
+
+  if (!holder.startsWith("OZ-") || !title) {
+    out.textContent = "Enter a holder ID (OZ-...) and a title.";
+    return;
+  }
+
+  const credential = {
+    holder: holder,
+    title: title,
+    issuedAt: new Date().toISOString()
+  };
+
+  out.textContent = JSON.stringify(credential);
+});
   </script>
 </body>
 </html>
