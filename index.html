@@ -527,7 +527,18 @@ showCredentials();
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 
-  out.textContent = "Signed: " + sigHex.slice(0, 16) + "...";
+    const pubData = await crypto.subtle.exportKey("raw", issuerKeys.publicKey);
+  const pubHex = Array.from(new Uint8Array(pubData))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  const signedCredential = {
+    credential: credential,
+    signature: sigHex,
+    issuerKey: pubHex
+  };
+
+  out.textContent = JSON.stringify(signedCredential);
 });
   </script>
 </body>
