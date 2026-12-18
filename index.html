@@ -544,6 +544,33 @@ showCredentials();
 
   out.textContent = JSON.stringify(signedCredential);
 });
+      document.getElementById("import-cred").addEventListener("click", async function () {
+  const box = document.getElementById("cred-import");
+  const msg = document.getElementById("import-result");
+
+  try {
+    const pkg = JSON.parse(box.value.trim());
+
+    const issuerPublicKey = await crypto.subtle.importKey(
+      "raw",
+      hexToBytes(pkg.issuerKey),
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+
+    const ok = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      issuerPublicKey,
+      hexToBytes(pkg.signature),
+      new TextEncoder().encode(JSON.stringify(pkg.credential))
+    );
+
+    msg.textContent = ok ? "Issuer signature valid." : "Issuer signature INVALID.";
+  } catch (e) {
+    msg.textContent = "Could not read this credential.";
+  }
+});
   </script>
 </body>
 </html>
