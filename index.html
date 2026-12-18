@@ -160,6 +160,7 @@
 
   <button id="issue-btn" type="button" class="button">Issue credential</button>
   <p id="issue-result" class="hex"></p>
+         <button id="copy-cred" type="button" class="button">Copy</button>
   </section> 
      <section id="wallet">
      <h2>OpenZero Wallet</h2>
@@ -570,6 +571,25 @@ showCredentials();
   } catch (e) {
     msg.textContent = "Could not read this credential.";
   }
+});
+    document.getElementById("copy-cred").addEventListener("click", async function () {
+  const btn = document.getElementById("copy-cred");
+  const text = document.getElementById("issue-result").textContent;
+
+  if (!text) {
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = "Copied!";
+  } catch (e) {
+    btn.textContent = "Copy failed";
+  }
+
+  setTimeout(function () {
+    btn.textContent = "Copy";
+  }, 1500);
 });
   </script>
 </body>
