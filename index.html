@@ -500,7 +500,7 @@ showCredentials();
 
   return keyPair;
      }
-      document.getElementById("issue-btn").addEventListener("click", function () {
+      document.getElementById("issue-btn").addEventListener("click", async function () {
   const holder = document.getElementById("issue-holder").value.trim();
   const title = document.getElementById("issue-title").value.trim();
   const out = document.getElementById("issue-result");
@@ -516,7 +516,18 @@ showCredentials();
     issuedAt: new Date().toISOString()
   };
 
-  out.textContent = JSON.stringify(credential);
+    const text = JSON.stringify(credential);
+  const issuerKeys = await getIssuerKeyPair();
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    issuerKeys.privateKey,
+    new TextEncoder().encode(text)
+  );
+  const sigHex = Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  out.textContent = "Signed: " + sigHex.slice(0, 16) + "...";
 });
   </script>
 </body>
