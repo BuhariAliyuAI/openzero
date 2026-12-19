@@ -568,7 +568,22 @@ showCredentials();
       new TextEncoder().encode(JSON.stringify(pkg.credential))
     );
 
-    msg.textContent = ok ? "Issuer signature valid." : "Issuer signature INVALID.";
+        if (!ok) {
+      msg.textContent = "Issuer signature INVALID. Not imported.";
+      return;
+    }
+
+    if (pkg.credential.holder !== localStorage.getItem("oz-id")) {
+      msg.textContent = "This credential is for a different holder. Not imported.";
+      return;
+    }
+
+    const creds = getCredentials();
+    creds.push(pkg);
+    saveCredentials(creds);
+    showCredentials();
+    msg.textContent = "Credential imported.";
+    box.value = "";
   } catch (e) {
     msg.textContent = "Could not read this credential.";
   }
