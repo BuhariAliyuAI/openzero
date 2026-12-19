@@ -437,7 +437,8 @@ function saveCredentials(list) {
 
 creds.forEach(function (title, index) {
   const li = document.createElement("li");
-  li.textContent = title + " ";
+   const label = typeof title === "string" ? title : title.credential.title + " ✓ (issuer-signed)";
+    li.textContent = label + " ";
 
   const del = document.createElement("button");
   del.type = "button";
