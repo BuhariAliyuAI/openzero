@@ -572,8 +572,11 @@ showCredentials();
         if (!ok) {
       msg.textContent = "Issuer signature INVALID. Not imported.";
       return;
-    }
-
+        }   if (!getTrustedIssuers().includes(pkg.issuerKey)) {
+  msg.textContent = "Unknown issuer. Press Trust this issuer first. Not imported.";
+  return;
+            }
+    
     if (pkg.credential.holder !== localStorage.getItem("oz-id")) {
       msg.textContent = "This credential is for a different holder. Not imported.";
       return;
