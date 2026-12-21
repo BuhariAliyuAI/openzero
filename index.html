@@ -174,6 +174,7 @@
        <label for="cred-import">Paste a signed credential</label>
     <textarea id="cred-import" rows="4" placeholder="Paste the issuer's output here"></textarea>
     <button id="import-cred" type="button" class="button">Import credential</button>
+    <button id="trust-issuer" type="button" class="button">Trust this issuer</button>
     <p id="import-result"></p>
     <ul id="cred-list"></ul>
     </section>
@@ -615,6 +616,26 @@ showCredentials();
 function saveTrustedIssuers(list) {
   localStorage.setItem("oz-trusted", JSON.stringify(list));
 }
+     document.getElementById("trust-issuer").addEventListener("click", function () {
+  const box = document.getElementById("cred-import");
+  const msg = document.getElementById("import-result");
+
+  try {
+    const pkg = JSON.parse(box.value.trim());
+    const trusted = getTrustedIssuers();
+
+    if (trusted.includes(pkg.issuerKey)) {
+      msg.textContent = "You already trust this issuer.";
+      return;
+    }
+
+    trusted.push(pkg.issuerKey);
+    saveTrustedIssuers(trusted);
+    msg.textContent = "Issuer trusted.";
+  } catch (e) {
+    msg.textContent = "Could not read this credential.";
+  }
+});
   </script>
 </body>
 </html>
