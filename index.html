@@ -607,6 +607,14 @@ showCredentials();
     btn.textContent = "Copy";
   }, 1500);
 });
+      function getTrustedIssuers() {
+  const saved = localStorage.getItem("oz-trusted");
+  return saved ? JSON.parse(saved) : [];
+}
+
+function saveTrustedIssuers(list) {
+  localStorage.setItem("oz-trusted", JSON.stringify(list));
+}
   </script>
 </body>
 </html>
