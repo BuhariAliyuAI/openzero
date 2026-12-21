@@ -175,6 +175,7 @@
     <textarea id="cred-import" rows="4" placeholder="Paste the issuer's output here"></textarea>
     <button id="import-cred" type="button" class="button">Import credential</button>
     <button id="trust-issuer" type="button" class="button">Trust this issuer</button>
+    <button id="clear-trusted" type="button" class="button">Clear trusted issuers</button>
     <p id="import-result"></p>
     <ul id="cred-list"></ul>
     </section>
@@ -638,6 +639,10 @@ function saveTrustedIssuers(list) {
   } catch (e) {
     msg.textContent = "Could not read this credential.";
   }
+});
+      document.getElementById("clear-trusted").addEventListener("click", function () {
+  saveTrustedIssuers([]);
+  document.getElementById("import-result").textContent = "Trusted issuers cleared.";
 });
   </script>
 </body>
