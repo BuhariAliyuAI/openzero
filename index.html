@@ -146,6 +146,10 @@
 
      <button id="verify-btn" type="button" class="button">Verify</button>
      <p id="verify-result"></p>
+      <label for="present-input">Paste a presentation</label>
+<textarea id="present-input" rows="4" placeholder="Paste the holder's presentation here"></textarea>
+<button id="verify-present" type="button" class="button">Verify presentation</button>
+<p id="present-result"></p>
      <p id="verify-id" class="hex"></p>
      </section>
        <section id="issuer">
@@ -453,6 +457,15 @@ creds.forEach(function (title, index) {
   });
 
   li.appendChild(del);
+  if (typeof title !== "string") {
+  const present = document.createElement("button");
+  present.type = "button";
+  present.textContent = "Present";
+  present.addEventListener("click", function () {
+    presentCredential(title);
+  });
+  li.appendChild(present);
+  }
   list.appendChild(li);
 });
     }
@@ -644,6 +657,44 @@ function saveTrustedIssuers(list) {
   saveTrustedIssuers([]);
   document.getElementById("import-result").textContent = "Trusted issuers cleared.";
 });
+      async function presentCredential(pkg) {
+  const msg = document.getElementById("import-result");
+
+  if (!currentChallenge) {
+    msg.textContent = "Press New challenge in the Verifier first.";
+    return;
+  }
+
+  const keyPair = await loadKeyPair();
+  if (!keyPair) {
+    msg.textContent = "No key found.";
+    return;
+  }
+
+  const signature = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    keyPair.privateKey,
+    new TextEncoder().encode(currentChallenge)
+  );
+  const sigHex = Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  const pubData = await crypto.subtle.exportKey("raw", keyPair.publicKey);
+  const pubHex = Array.from(new Uint8Array(pubData))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  const presentation = {
+    credential: pkg,
+    holderKey: pubHex,
+    challenge: currentChallenge,
+    signature: sigHex
+  };
+
+  document.getElementById("present-input").value = JSON.stringify(presentation);
+  msg.textContent = "Presentation sent to the Verifier.";
+      }
   </script>
 </body>
 </html>
