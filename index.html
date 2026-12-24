@@ -659,6 +659,7 @@ function saveTrustedIssuers(list) {
 });
       async function presentCredential(pkg) {
   const msg = document.getElementById("import-result");
+        msg.textContent = "Working...";
 
   if (!currentChallenge) {
     msg.textContent = "Press New challenge in the Verifier first.";
