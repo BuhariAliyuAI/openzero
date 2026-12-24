@@ -696,6 +696,44 @@ function saveTrustedIssuers(list) {
   document.getElementById("present-input").value = JSON.stringify(presentation);
   msg.textContent = "Presentation sent to the Verifier.";
       }
+    document.getElementById("verify-present").addEventListener("click", async function () {
+  const box = document.getElementById("present-input");
+  const out = document.getElementById("present-result");
+
+  try {
+    const p = JSON.parse(box.value.trim());
+    const pkg = p.credential;
+
+    const issuerPublicKey = await crypto.subtle.importKey(
+      "raw",
+      hexToBytes(pkg.issuerKey),
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+
+    const issuerOk = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      issuerPublicKey,
+      hexToBytes(pkg.signature),
+      new TextEncoder().encode(JSON.stringify(pkg.credential))
+    );
+
+    if (!issuerOk) {
+      out.textContent = "Issuer signature INVALID.";
+      return;
+    }
+
+    if (p.challenge !== currentChallenge) {
+      out.textContent = "Old challenge. Rejected.";
+      return;
+    }
+
+    out.textContent = "Issuer signature valid. Challenge is fresh.";
+  } catch (e) {
+    out.textContent = "Could not read this presentation.";
+  }
+});
   </script>
 </body>
 </html>
