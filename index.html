@@ -35,7 +35,7 @@
       cursor: pointer;
       margin: 0 8px 8px 0;
     }
-
+      
     footer {
       color: #8a94b0;
       font-size: 14px;
@@ -44,8 +44,14 @@
 
     label {
       display: block;
-      margin-bottom: 8px;
-    }
+  margin-bottom: 8px;
+      }
+
+.small {
+  padding: 6px 14px;
+  font-size: 14px;
+  margin-left: 6px;
+}
 
     input, textarea {
       width: 100%;
@@ -450,6 +456,7 @@ creds.forEach(function (title, index) {
   const del = document.createElement("button");
   del.type = "button";
   del.textContent = "Delete";
+  del.className = "button small";
   del.addEventListener("click", function () {
     const current = getCredentials();
     current.splice(index, 1);
@@ -462,6 +469,7 @@ creds.forEach(function (title, index) {
   const present = document.createElement("button");
   present.type = "button";
   present.textContent = "Present";
+  present.className = "button small";
   present.addEventListener("click", function () {
     presentCredential(title);
   });
