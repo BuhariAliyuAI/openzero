@@ -729,7 +729,32 @@ function saveTrustedIssuers(list) {
       return;
     }
 
-    out.textContent = "Issuer signature valid. Challenge is fresh.";
+          if ("OZ-" + p.holderKey.slice(2, 14) !== pkg.credential.holder) {
+      out.textContent = "Holder key does not match the credential.";
+      return;
+    }
+
+    const holderPublicKey = await crypto.subtle.importKey(
+      "raw",
+      hexToBytes(p.holderKey),
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+
+    const holderOk = await crypto.subtle.verify(
+      { name: "ECDSA", hash: "SHA-256" },
+      holderPublicKey,
+      hexToBytes(p.signature),
+      new TextEncoder().encode(p.challenge)
+    );
+
+    if (!holderOk) {
+      out.textContent = "Holder signature INVALID.";
+      return;
+    }
+
+    out.textContent = "Presentation valid: " + pkg.credential.title + " for " + pkg.credential.holder + ".";
   } catch (e) {
     out.textContent = "Could not read this presentation.";
   }
