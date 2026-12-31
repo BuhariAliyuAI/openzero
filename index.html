@@ -289,7 +289,7 @@
 
       const keyPair = await crypto.subtle.generateKey(
   { name: "ECDSA", namedCurve: "P-256" },
-  false,
+  true,
   ["sign", "verify"]
 );
       const publicKeyData = await crypto.subtle.exportKey("raw", keyPair.publicKey);
