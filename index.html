@@ -190,7 +190,20 @@
     <p id="import-result"></p>
     <ul id="cred-list"></ul>
     </section>
-    
+      <section id="backup">
+  <h2>Backup and Restore (prototype)</h2>
+  <p>Lock your ID with a password. Keep the backup text safe.</p>
+
+  <label for="backup-password">Password</label>
+  <input type="password" id="backup-password" placeholder="Choose a strong password">
+
+  <button id="make-backup" type="button" class="button">Create backup</button>
+  <button id="restore-backup" type="button" class="button">Restore from backup</button>
+
+  <label for="backup-text">Backup text</label>
+  <textarea id="backup-text" rows="4" placeholder="Your backup appears here. To restore, paste it here."></textarea>
+  <p id="backup-result"></p>
+      </section>
     <section>
     <h2>OpenZero AI</h2>
     <p>An assistant that works for you, with only the access you allow.</p>
@@ -767,7 +780,76 @@ function saveTrustedIssuers(list) {
   } catch (e) {
     out.textContent = "Could not read this presentation.";
   }
-});
+   });
+      function bytesToHex(bytes) {
+  return Array.from(new Uint8Array(bytes))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  }
+
+  async function deriveBackupKey(password, salt) {
+  const baseKey = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: 200000, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+  }
+      document.getElementById("make-backup").addEventListener("click", async function () {
+  const password = document.getElementById("backup-password").value;
+  const box = document.getElementById("backup-text");
+  const msg = document.getElementById("backup-result");
+
+  if (password.length < 8) {
+    msg.textContent = "Use a password of at least 8 characters.";
+    return;
+  }
+
+  try {
+    const keyPair = await loadKeyPair();
+    if (!keyPair) {
+      msg.textContent = "No ID to back up.";
+      return;
+    }
+
+    const jwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
+
+    const payload = {
+      name: localStorage.getItem("oz-name"),
+      id: localStorage.getItem("oz-id"),
+      key: jwk,
+      credentials: getCredentials()
+    };
+
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const aesKey = await deriveBackupKey(password, salt);
+
+    const encrypted = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: iv },
+      aesKey,
+      new TextEncoder().encode(JSON.stringify(payload))
+    );
+
+    box.value = JSON.stringify({
+      salt: bytesToHex(salt),
+      iv: bytesToHex(iv),
+      data: bytesToHex(encrypted)
+    });
+    msg.textContent = "Backup created. Copy it and keep it safe. Your password cannot be recovered.";
+  } catch (e) {
+    msg.textContent = "Could not create the backup. Create a new ID first.";
+  }
+   });
   </script>
 </body>
 </html>
