@@ -850,6 +850,48 @@ function saveTrustedIssuers(list) {
     msg.textContent = "Could not create the backup. Create a new ID first.";
   }
    });
+      document.getElementById("restore-backup").addEventListener("click", async function () {
+  const password = document.getElementById("backup-password").value;
+  const box = document.getElementById("backup-text");
+  const msg = document.getElementById("backup-result");
+
+  try {
+    const backup = JSON.parse(box.value.trim());
+    const aesKey = await deriveBackupKey(password, hexToBytes(backup.salt));
+
+    const decrypted = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: hexToBytes(backup.iv) },
+      aesKey,
+      hexToBytes(backup.data)
+    );
+
+    const payload = JSON.parse(new TextDecoder().decode(decrypted));
+    const curve = { name: "ECDSA", namedCurve: "P-256" };
+
+    const privateKey = await crypto.subtle.importKey("jwk", payload.key, curve, true, ["sign"]);
+
+    const publicJwk = {
+      kty: payload.key.kty,
+      crv: payload.key.crv,
+      x: payload.key.x,
+      y: payload.key.y,
+      ext: true
+    };
+    const publicKey = await crypto.subtle.importKey("jwk", publicJwk, curve, true, ["verify"]);
+
+    await saveKeyPair({ privateKey: privateKey, publicKey: publicKey });
+    localStorage.setItem("oz-name", payload.name);
+    localStorage.setItem("oz-id", payload.id);
+    saveCredentials(payload.credentials || []);
+
+    msg.textContent = "ID restored: " + payload.id;
+    setTimeout(function () {
+      location.reload();
+    }, 1200);
+  } catch (e) {
+    msg.textContent = "Could not restore. Wrong password or damaged backup.";
+  }
+});
   </script>
 </body>
 </html>
