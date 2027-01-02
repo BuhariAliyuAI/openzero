@@ -906,6 +906,33 @@ function saveTrustedIssuers(list) {
     msg.textContent = "Could not restore. Wrong password or damaged backup.";
   }
 });
+      function getPermissions() {
+  const saved = localStorage.getItem("oz-perms");
+  return saved ? JSON.parse(saved) : { name: false, id: false, creds: false };
+}
+
+function showPermissions() {
+  const perms = getPermissions();
+  document.getElementById("perm-name").checked = perms.name;
+  document.getElementById("perm-id").checked = perms.id;
+  document.getElementById("perm-creds").checked = perms.creds;
+}
+
+function savePermissions() {
+  const perms = {
+    name: document.getElementById("perm-name").checked,
+    id: document.getElementById("perm-id").checked,
+    creds: document.getElementById("perm-creds").checked
+  };
+  localStorage.setItem("oz-perms", JSON.stringify(perms));
+  document.getElementById("perm-result").textContent = "Permissions saved.";
+}
+
+["perm-name", "perm-id", "perm-creds"].forEach(function (id) {
+  document.getElementById(id).addEventListener("change", savePermissions);
+});
+
+showPermissions();
   </script>
 </body>
 </html>
