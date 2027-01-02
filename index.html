@@ -222,6 +222,10 @@ label.perm {
  <label class="perm"><input type="checkbox" id="perm-creds"> My credentials (titles only)</label>
 
 <p id="perm-result"></p>
+      <label for="ai-question">Ask the AI</label>
+<input type="text" id="ai-question" placeholder="e.g. What is my name?">
+<button id="ai-ask" type="button" class="button">Ask</button>
+<p id="ai-answer"></p>
   </section>
 
   <section>
@@ -933,6 +937,48 @@ function savePermissions() {
 });
 
 showPermissions();
+      document.getElementById("ai-ask").addEventListener("click", function () {
+  const question = document.getElementById("ai-question").value.trim().toLowerCase();
+  const out = document.getElementById("ai-answer");
+  const perms = getPermissions();
+
+  if (!question) {
+    out.textContent = "Please type a question.";
+    return;
+  }
+
+  if (question.includes("name")) {
+    if (!perms.name) {
+      out.textContent = "I don't have permission to see your name.";
+      return;
+    }
+    out.textContent = "Your name is " + (localStorage.getItem("oz-name") || "unknown") + ".";
+    return;
+  }
+
+  if (question.includes("id")) {
+    if (!perms.id) {
+      out.textContent = "I don't have permission to see your ID.";
+      return;
+    }
+    out.textContent = "Your ID is " + (localStorage.getItem("oz-id") || "not created yet") + ".";
+    return;
+  }
+
+  if (question.includes("credential")) {
+    if (!perms.creds) {
+      out.textContent = "I don't have permission to see your credentials.";
+      return;
+    }
+    const titles = getCredentials().map(function (c) {
+      return typeof c === "string" ? c : c.credential.title;
+    });
+    out.textContent = titles.length ? "Your credentials: " + titles.join(", ") + "." : "You have no credentials yet.";
+    return;
+  }
+
+  out.textContent = "I can answer questions about your name, your ID, and your credentials.";
+});
   </script>
 </body>
 </html>
