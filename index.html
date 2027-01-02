@@ -64,7 +64,16 @@
       border-radius: 8px;
       font-size: 16px;
     }
+  input[type="checkbox"] {
+  width: auto;
+  margin: 0 10px 0 0;
+}
 
+label.perm {
+  display: flex;
+  align-items: center;
+      }
+    
     #id-card {
       background-color: #111a33;
       border: 1px solid #4da3ff;
@@ -208,9 +217,10 @@
     <h2>OpenZero AI</h2>
     <p>An assistant that works for you, with only the access you allow.</p>
         <h3>What can the AI see?</h3>
-<label><input type="checkbox" id="perm-name"> My name</label>
-<label><input type="checkbox" id="perm-id"> My ID</label>
-<label><input type="checkbox" id="perm-creds"> My credentials (titles only)</label>
+ <label class="perm"><input type="checkbox" id="perm-name"> My name</label>
+ <label class="perm"><input type="checkbox" id="perm-id"> My ID</label>
+ <label class="perm"><input type="checkbox" id="perm-creds"> My credentials (titles only)</label>
+
 <p id="perm-result"></p>
   </section>
 
